@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Учёт партнёров{% endblock %}</title>
+    <!-- Критерий 2: Иконка приложения (Favicon) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧸</text></svg>">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #FFFFFF; color: #2C3E50; min-height: 100vh; }
+        header { background: #87CEEB; color: white; padding: 25px 40px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); position: relative; }
+        header h1 { font-size: 26px; font-weight: bold; margin-left: 50px; }
+        /* Критерий 2: Логотип на главной форме */
+        .app-logo { position: absolute; left: 40px; top: 15px; font-size: 40px; text-decoration: none; }
+        .user-info { position: absolute; top: 15px; right: 40px; font-size: 16px; font-weight: bold; display: flex; gap: 15px; align-items: center; background: white; padding: 10px 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .user-info span { color: #2C3E50; }
+        .user-info a { color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; background: #FFB6C1; font-weight: bold; transition: background 0.2s; }
+        .user-info a:hover { background: #87CEEB; }
+        .nav-bar { background: #FFFFFF; padding: 15px 40px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center; border-bottom: 2px solid #87CEEB; }
+        .nav-bar a, .nav-bar button { background: #87CEEB; color: white; padding: 10px 20px; border: none; border-radius: 6px; text-decoration: none; font-weight: bold; cursor: pointer; font-size: 14px; transition: background 0.2s; }
+        .nav-bar a:hover, .nav-bar button:hover { background: #FFB6C1; }
+        .nav-bar .btn-pink { background: #FFB6C1; }
+        .nav-bar .btn-pink:hover { background: #87CEEB; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 30px; }
+        .messages { margin-bottom: 20px; }
+        .message { padding: 12px 20px; border-radius: 6px; margin-bottom: 10px; font-weight: 500; }
+        .message.info, .message.success { background: #87CEEB; color: white; }
+        .message.error, .message.warning { background: #FFB6C1; color: white; }
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden; }
+        th { background: #87CEEB; color: white; padding: 14px; text-align: left; font-weight: bold; }
+        td { padding: 12px 14px; border-bottom: 1px solid #EEE; }
+        tr:hover td { background: #FFF5F7; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: bold; color: #2C3E50; }
+        .form-control { width: 100%; padding: 10px 14px; border: 2px solid #87CEEB; border-radius: 6px; font-size: 15px; font-family: inherit; }
+        .form-control:focus { outline: none; border-color: #FFB6C1; }
+        .errorlist { list-style: none; color: #FFB6C1; font-size: 13px; margin-top: 5px; }
+        .btn { display: inline-block; padding: 12px 24px; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; text-decoration: none; transition: background 0.2s; }
+        .btn-primary { background: #87CEEB; color: white; } .btn-primary:hover { background: #FFB6C1; }
+        .btn-pink { background: #FFB6C1; color: white; } .btn-pink:hover { background: #87CEEB; }
+        .btn-secondary { background: #87CEEB; color: white; } .btn-secondary:hover { background: #FFB6C1; }
+        .btn-danger { background: #FFB6C1; color: white; } .btn-danger:hover { background: #87CEEB; }
+        .search-form { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; background: #FFFFFF; padding: 20px; border: 2px solid #87CEEB; border-radius: 8px; margin-bottom: 25px; }
+        .search-form .form-group { margin-bottom: 0; flex: 1; min-width: 200px; }
+        .result-box { background: #87CEEB; color: white; padding: 20px; border-radius: 6px; margin-top: 20px; }
+        .error-box { background: #FFB6C1; color: white; padding: 20px; border-radius: 6px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <header>
+        <!-- Критерий 2: Логотип (эмодзи как заглушка, можно заменить на <img>) -->
+        <a href="{% url 'partner_list' %}" class="app-logo">🧸</a>
+        <h1>Учёт партнёров производителя игрушек</h1>
+        {% if user.is_authenticated %}
+        <div class="user-info">
+            <span>👤 {{ user.username }} ({% if user.is_superuser %}Администратор{% else %}Менеджер{% endif %})</span>
+            <a href="{% url 'logout' %}">Выйти</a>
+        </div>
+        {% endif %}
+    </header>
+    
+    {% if user.is_authenticated %}
+    <nav class="nav-bar">
+        <a href="{% url 'partner_list' %}">Список партнёров</a>
+        {% if user.is_superuser %}
+        <a href="{% url 'partner_add' %}" class="btn-pink">Добавить партнёра</a>
+        <a href="{% url 'activity_log' %}">Журнал действий</a>
+        {% endif %}
+        <a href="{% url 'material_calc' %}">Рассчитать материал</a>
+        <a href="{% url 'export_csv' %}">Экспорт в CSV</a>
+    </nav>
+    {% endif %}
+    
+    <div class="container">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

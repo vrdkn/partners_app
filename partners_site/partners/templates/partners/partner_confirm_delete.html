@@ -1,0 +1,11 @@
+{% extends 'partners/base.html' %}
+{% block title %}Удаление партнёра{% endblock %}
+{% block content %}
+<h2 style="margin-bottom:20px; color:#2C3E50;">Удаление партнёра</h2>
+<p style="margin-bottom:20px;">Вы уверены, что хотите удалить партнёра <b>{{ partner.name }}</b>?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Да, удалить</button>
+    <a href="{% url 'partner_list' %}" class="btn btn-secondary">Отмена</a>
+</form>
+{% endblock %}

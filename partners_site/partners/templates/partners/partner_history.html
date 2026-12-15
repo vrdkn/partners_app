@@ -1,0 +1,47 @@
+{% extends 'partners/base.html' %}
+{% block title %}История: {{ partner.name }}{% endblock %}
+{% block content %}
+<h2 style="margin-bottom:10px; color:#87CEEB;">История реализации</h2>
+<p style="margin-bottom:20px; font-size:16px;">
+    Партнёр: <b>{{ partner.name }}</b> |
+    Тип: <b>{{ partner.partner_type }}</b> |
+    Рейтинг: <b>{{ partner.rating }}</b>
+</p>
+
+<div style="background:#FFB6C1; color:white; padding:15px; border-radius:8px; margin-bottom:20px; font-weight:bold;">
+    🎁 Индивидуальная скидка партнёра: {{ discount }}% (Всего продано: {{ total_quantity }} ед.)
+</div>
+
+{% if sales %}
+<table>
+    <thead>
+        <tr>
+            <th>Дата продажи</th>
+            <th>Продукция</th>
+            <th>Тип продукции</th>
+            <th>Количество</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in sales %}
+        <tr>
+            <td>{{ s.sale_date|date:"d.m.Y" }}</td>
+            <td>{{ s.product.name }}</td>
+            <td>{{ s.product.product_type }}</td>
+            <td>{{ s.quantity }}</td>
+        </tr>
+        {% endfor %}
+        <tr style="background:#87CEEB; color:white; font-weight:bold;">
+            <td colspan="3">Итого продано единиц:</td>
+            <td>{{ total_quantity }}</td>
+        </tr>
+    </tbody>
+</table>
+{% else %}
+<p style="text-align:center;padding:40px;color:#888;">У этого партнёра нет продаж</p>
+{% endif %}
+
+<div style="margin-top:25px;">
+    <a href="{% url 'partner_list' %}" class="btn btn-primary">Назад к списку</a>
+</div>
+{% endblock %}

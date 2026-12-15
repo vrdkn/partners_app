@@ -1,0 +1,55 @@
+{% extends 'partners/base.html' %}
+{% block title %}Список партнёров{% endblock %}
+{% block content %}
+<form method="get" class="search-form">
+    <div class="form-group">
+        <label>Поиск:</label>
+        {{ search_form.search }}
+    </div>
+    <div class="form-group">
+        <label>Тип:</label>
+        {{ search_form.partner_type }}
+    </div>
+    <button type="submit" class="btn btn-pink">Найти</button>
+</form>
+
+{% if partners %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Наименование</th>
+            <th>Тип</th>
+            <th>Адрес</th>
+            <th>Телефон</th>
+            <th>Email</th>
+            <th>Рейтинг</th>
+            {% if user.is_superuser %}
+            <th>Действия</th>
+            {% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in partners %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.name }}</td>
+            <td>{{ p.partner_type }}</td>
+            <td>{{ p.legal_address }}</td>
+            <td>{{ p.phone }}</td>
+            <td>{{ p.email }}</td>
+            <td>{{ p.rating }}</td>
+            {% if user.is_superuser %}
+            <td>
+                <a href="{% url 'partner_edit' p.id %}" class="btn btn-secondary" style="padding:6px 12px;font-size:13px;">Редактировать</a>
+                <a href="{% url 'partner_delete' p.id %}" class="btn btn-danger" style="padding:6px 12px;font-size:13px;">Удалить</a>
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align:center;padding:40px;color:#888;">Список партнёров пуст</p>
+{% endif %}
+{% endblock %}
